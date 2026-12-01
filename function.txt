@@ -1,0 +1,33 @@
+MSEraise <- function(X,sigma2,beta,landa,alfa,var_alzada)
+{
+  XX = crossprod(X) # en X hay cte
+  dimensiones = dim(XX)
+  p = dimensiones[[1]] 
+  #
+  Mlanda = diag(p)
+  if (var_alzada == p)
+  {
+    for (i in 1:(var_alzada-1)){
+      Mlanda[i,var_alzada] = -landa*alfa[i]
+    }    
+    Mlanda[var_alzada,var_alzada] = 1 + landa
+  }
+  if (var_alzada != p)
+  {
+    for (i in 1:(var_alzada-1)){
+      Mlanda[i,var_alzada] = -landa*alfa[i]
+    }
+    for (i in (var_alzada+1):p){
+      Mlanda[i,var_alzada] = -landa*alfa[i-1]
+    }
+    Mlanda[var_alzada,var_alzada] = 1 + landa
+  }
+  #
+  varianza = solve(Mlanda%*%t(Mlanda)%*%XX)
+  suma = sigma2*sum(diag(varianza))
+  #
+  sesgo = t(beta)%*%t(solve(Mlanda)-diag(p))%*%(solve(Mlanda)-diag(p))%*%beta
+  #
+  mse = suma + sesgo
+  return(mse)
+}

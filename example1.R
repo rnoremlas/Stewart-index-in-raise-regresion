@@ -20,6 +20,9 @@ library(jtools)    # for 'export_summs'
   FarmINCOME = KG$farm.income
   model = lm(Consumption~WageINCOME+NFarmINCOME+FarmINCOME)
   summary(model)
+  
+  beta = as.matrix(model$coefficients)
+  sigma2 = as.numeric(crossprod(model$residuals)/model$df.residual)
       
 # 3.- Detection of multicolinearity
 
@@ -48,6 +51,7 @@ library(jtools)    # for 'export_summs'
   
   model_aux = lm(WageINCOME~NFarmINCOME+FarmINCOME)  # expression (2)
   e = model_aux$residuals
+  alfa = as.matrix(model_aux$coef)
   
   top = 1.1
   step = 0.05
@@ -137,7 +141,7 @@ library(jtools)    # for 'export_summs'
   pdf("example1 asymptotic behavior.pdf") 
       matplot(landas, ki_raised[,-1], type = "l", lwd = 2, pch = 19, lty = 1, col = c("blue", "cyan", "darkgreen", "brown"), xlab = expression(lambda), ylab = "Stewart index")
       points(c(0, 0, 0, 0), kis1, pch = 19, col = c("blue", "cyan", "darkgreen", "brown"), cex = 1.2)
-      legend("topright", legend = expression(k[1], k[2], k[3], k[4]), col = c("blue", "cyan", "darkgreen", "brown"), lty = 1, lwd = 2)
+      legend("topright", legend = expression(k[1]^2, k[2]^2, k[3]^2, k[4]^2), col = c("blue", "cyan", "darkgreen", "brown"), lty = 1, lwd = 2)
       abline(h=1, col="black")
       abline(h=ki_a[[1]][1], col="black", lty=2)
       abline(h=ki_a[[1]][2], col="black", lty=2)
@@ -166,7 +170,7 @@ library(jtools)    # for 'export_summs'
       rownames(table3) = c("Intercept", "Wage income", "Non farm income", "Farm income")
       table3
     
-  # for landa = 1.1 all k_{i}^{2} < 64.4293
+  # for landa = 1.1 all k_{i}^{2} < 65.4293
       
     landa = 1.1
     Xraised = X
@@ -186,6 +190,16 @@ library(jtools)    # for 'export_summs'
       rownames(table4) = c("Intercept", "Wage income", "Non farm income", "Farm income")
       table4
 
+########################################################################################################################        
+      
+# MSE
+      
+  source("function.txt")
+      
+      MSEraise(X, sigma2, beta, 0, alfa, 2)    # for OLS
+      MSEraise(X, sigma2, beta, 0.2, alfa, 2)  # for raise regressión with lambda = 0.2
+      MSEraise(X, sigma2, beta, 1.1, alfa, 2)  # for raise regressión with lambda = 1.1
+          
 ########################################################################################################################  
 
 # summary

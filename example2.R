@@ -21,7 +21,10 @@ library(jtools)    # for 'export_summs'
   lactic = cheddar$Lactic
   model = lm(taste~acetic+h2s+lactic)
   summary(model)
-      
+  
+  beta = as.matrix(model$coefficients)
+  sigma2 = as.numeric(crossprod(model$residuals)/model$df.residual)
+  
 # 3.- Detection of multicolinearity
 
   X = model.matrix(model)  
@@ -49,6 +52,7 @@ library(jtools)    # for 'export_summs'
   
   model_aux = lm(acetic~h2s+lactic)  # expression (2)
   e = model_aux$residuals
+  alfa = as.matrix(model_aux$coef)
   
   top = 0.7
   step = 0.02
@@ -165,9 +169,9 @@ library(jtools)    # for 'export_summs'
       rownames(table3) = c("Intercept", "Wage income", "Non farm income", "Farm income")
       table3
     
-  # for landa = 0.68 all k_{i}^{2} < 64.4293
+  # for landa = 0.66 all k_{i}^{2} < 65.4293
       
-    landa = 0.68
+    landa = 0.66
     Xraised = X
     Xraised[,2] = X[,2] + landa*e
     acetic = Xraised[,2]
@@ -228,7 +232,19 @@ library(jtools)    # for 'export_summs'
       table6
             
 ########################################################################################################################        
-
+      
+# MSE
+      
+  source("function.txt")
+      
+  MSEraise(X, sigma2, beta, 0, alfa, 2)     # for OLS
+  MSEraise(X, sigma2, beta, 0.16, alfa, 2)  # for raise regressión with lambda = 0.16
+  MSEraise(X, sigma2, beta, 0.66, alfa, 2)  # for raise regressión with lambda = 0.66
+  Xc <- cbind(X[, 1], scale(X[, 2], center = TRUE, scale = FALSE), X[, -c(1,2)])
+  MSEraise(Xc, sigma2, beta, 0, alfa, 2)    # for OLS with centered acetic
+  
+########################################################################################################################        
+      
 # summary
   
   export_summs(model, model_raised1, model_raised2, model_raised3, centered, model.names = c("OLS", "Raised (1)", "Raised (2)", "Raised (3)", "Centrado"), number_format = "%.3f") 
